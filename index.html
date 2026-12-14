@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>todo_muebles | Catálogo de Muebles</title>
+    <!-- Metadatos Open Graph para vista previa al compartir enlaces -->
+    <meta id="og-title" property="og:title" content="todo_muebles | Catálogo de Muebles">
+    <meta id="og-description" property="og:description" content="Muebles de madera y melamina hechos para durar. Consulta precios, medidas y disponibilidad.">
+    <meta id="og-image" property="og:image" content="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80">
+    <meta id="og-url" property="og:url" content="">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        wood: {
+                            50: '#fbf8f3',
+                            100: '#f5efe6',
+                            200: '#e8dcc8',
+                            300: '#d7c1a0',
+                            400: '#c29f72',
+                            500: '#b08350',
+                            600: '#9a6b3e',
+                            700: '#7f5433',
+                            800: '#68452d',
+                            900: '#563a27',
+                        },
+                        forest: {
+                            700: '#2c4c3b',
+                            800: '#233d2f',
+                            900: '#1a2e23',
+                        },
+                        charcoal: '#262322'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-wood-50 text-charcoal font-sans antialiased selection:bg-wood-300 selection:text-charcoal">
+
+    <!-- NOTIFICACIÓN FLOTANTE PERSONALIZADA (Sin alert/confirm) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- CONTENEDOR SUPERIOR STICKY (BARRA ADMIN + ENCABEZADO SIN SUPERPOSICIÓN) -->
+    <div id="top-sticky-wrapper" class="sticky top-0 z-40">
+        <!-- BARRA SUPERIOR DE MODO ADMINISTRADOR -->
+        <div id="admin-banner" class="hidden bg-forest-900 text-white px-4 py-2.5 text-sm shadow-md border-b border-forest-700">
+            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-unlock-keyhole text-wood-300"></i>
+                    <span class="font-semibold">Modo Administrador Activo</span>
+                    <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-wood-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Sincronizado</span>
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openProductModal()" class="bg-wood-600 hover:bg-wood-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Agregar Mueble</span>
+                    </button>
+                    <button type="button" onclick="openHeroModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-image"></i>
+                        <span class="hidden sm:inline">Foto Portada</span>
+                    </button>
+                    <button type="button" onclick="openChangePinModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-key"></i>
+                        <span class="hidden sm:inline">Cambiar Clave</span>
+                    </button>
+                    <button type="button" onclick="exportCatalogJSON()" title="Descargar respaldo del catálogo" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden md:inline">Respaldar</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('import-catalog-file').click()" title="Importar respaldo JSON" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="hidden md:inline">Importar JSON</span>
+                    </button>
+                    <input type="file" id="import-catalog-file" accept=".json,application/json" class="hidden">
+                    <button type="button" onclick="logoutAdmin()" class="bg-red-900/70 hover:bg-red-800 text-white text-xs font-medium px-3 py-2 rounded-xl transition-colors">
+                        Salir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. ENCABEZADO Y NAVEGACIÓN -->
+        <header class="bg-wood-50/95 backdrop-blur-md border-b border-wood-200 transition-all">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <!-- Logo todo_muebles -->
+                    <a href="#inicio" class="flex items-center gap-3 group">
+                        <div class="w-11 h-11 bg-wood-800 text-wood-50 rounded-2xl flex items-center justify-center shadow-sm group-hover:bg-forest-800 transition-colors">
+                            <i class="fa-solid fa-door-closed text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal block leading-none">todo_muebles</span>
+                            <span class="text-[11px] uppercase tracking-widest text-wood-600 font-semibold mt-0.5 block">Catálogo de Muebles</span>
+                        </div>
+                    </a>
+
+                    <!-- Menú Desktop -->
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a href="#inicio" class="text-sm font-medium text-charcoal/80 hover:text-wood-700 transition-colors">Inicio</a>
+                        <a href="#catalogo" class="text-sm font-medium text-charcoal/80 hover:text-wood-700 transition-colors">Catálogo</a>
+                        <a href="#contacto" class="text-sm font-medium text-charcoal/80 hover:text-wood-700 transition-colors">Contacto</a>
+                    </nav>
+
+                    <!-- Botón Lista de Consulta + WhatsApp Header + Menú Móvil -->
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="openConsultListModal()" aria-label="Abrir lista de consulta" class="relative inline-flex items-center gap-2 bg-wood-100 hover:bg-wood-200 text-charcoal border border-wood-300 text-sm font-semibold px-3.5 py-2.5 rounded-xl transition-colors">
+                            <i class="fa-solid fa-clipboard-list text-wood-800 text-base"></i>
+                            <span class="hidden lg:inline">Mi Lista</span>
+                            <span id="consult-list-badge" class="bg-wood-800 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                        <a href="#" onclick="openWhatsAppGeneral(event)" class="hidden sm:inline-flex items-center gap-2 bg-forest-800 hover:bg-forest-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all transform hover:-translate-y-0.5">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>+54 9 3754 40-2784</span>
+                        </a>
+                        <button id="mobile-menu-btn" aria-label="Abrir menú" class="md:hidden p-3 rounded-xl text-charcoal hover:bg-wood-200/60 transition-colors">
+                            <i class="fa-solid fa-bars text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menú Desplegable Móvil -->
+            <div id="mobile-menu" class="hidden md:hidden bg-wood-100 border-b border-wood-200 px-4 pt-2 pb-6 space-y-2">
+                <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-wood-200/70">Inicio</a>
+                <a href="#catalogo" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-wood-200/70">Catálogo</a>
+                <a href="#contacto" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-wood-200/70">Contacto</a>
+                <div class="pt-2">
+                    <a href="#" onclick="openWhatsAppGeneral(event)" class="w-full flex items-center justify-center gap-2 bg-forest-800 text-white font-semibold px-4 py-3.5 rounded-xl shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>WhatsApp: +54 9 3754 40-2784</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <!-- 2. SECCIÓN HERO -->
+    <section id="inicio" class="relative overflow-hidden bg-wood-100 border-b border-wood-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 lg:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Texto Principal -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-wood-200/90 text-wood-900 text-xs font-semibold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-forest-700 animate-pulse"></span>
+                        Catálogo Online · Listos para tu hogar
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-charcoal leading-tight">
+                        Muebles de madera y melamina hechos para durar.
+                    </h1>
+                    <p class="text-lg text-charcoal/80 leading-relaxed max-w-xl">
+                        Explora el catálogo completo de <strong>todo_muebles</strong>: mesas, sillas, roperos, placares, cómodas y racks con precios claros, medidas detalladas y consulta directa por WhatsApp.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <a href="#catalogo" class="inline-flex items-center justify-center gap-2.5 bg-wood-800 hover:bg-wood-900 text-white font-semibold px-8 py-4 rounded-xl shadow-md transition-all transform hover:-translate-y-0.5 text-center">
+                            <span>Explorar Catálogo</span>
+                            <i class="fa-solid fa-arrow-down text-sm"></i>
+                        </a>
+                        <a href="#" onclick="openWhatsAppGeneral(event)" class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-wood-50 text-charcoal border border-wood-300 font-semibold px-8 py-4 rounded-xl shadow-sm transition-all text-center">
+                            <i class="fa-brands fa-whatsapp text-forest-800 text-lg"></i>
+                            <span>Consultar Stock</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Imagen Hero -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-wood-200 group">
+                        <img 
+                            id="hero-main-image"
+                            src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80" 
+                            alt="Juego de comedor y muebles de madera todo_muebles" 
+                            class="w-full h-full object-cover transition-all duration-300"
+                            onerror="this.src='https://placehold.co/800x600/e8dcc8/563a27?text=todo_muebles'"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"></div>
+                        
+                        <!-- Botón visible solo en Modo Admin para cambiar la foto principal -->
+                        <button type="button" id="edit-hero-btn" onclick="openHeroModal()" class="hidden absolute top-4 right-4 z-10 bg-forest-900/95 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg border border-white/20 flex items-center gap-2 transition-transform hover:scale-105">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Cambiar Foto Principal</span>
+                        </button>
+                    </div>
+                    <!-- Tarjeta flotante de confianza -->
+                    <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-xl border border-wood-200 mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 max-w-xs">
+                        <div class="w-12 h-12 rounded-xl bg-forest-800 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-award text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-charcoal text-sm">Calidad y Firmeza Garantizada</p>
+                            <p class="text-xs text-charcoal/70">Herrajes metálicos y terminaciones prolijas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. CATÁLOGO INTERACTIVO CON FILTROS, ORDENAMIENTO Y BUSCADOR -->
+    <section id="catalogo" class="py-20 bg-wood-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Cabecera del Catálogo -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-wood-700">Stock y Modelos</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2">Catálogo de Muebles</h2>
+                    <p class="text-charcoal/75 mt-2">Filtra por categoría, ordena por precio o busca por nombre y medidas. Consulta cada modelo o arma tu lista.</p>
+                </div>
+
+                <!-- Botón rápido visible para Admin -->
+                <div id="admin-catalog-action" class="hidden flex flex-wrap gap-3">
+                    <button type="button" onclick="openProductModal()" class="inline-flex items-center gap-2 bg-forest-800 hover:bg-forest-900 text-white font-semibold px-5 py-3 rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Agregar Publicación</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Filtros, Ordenamiento y Buscador -->
+            <div class="bg-white p-4 rounded-2xl border border-wood-200/80 shadow-sm mb-8 space-y-4">
+                <!-- Botones de Categoría -->
+                <div class="flex flex-wrap gap-2" id="filter-buttons">
+                    <button type="button" data-filter="todos" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-800 text-white shadow-sm">
+                        Todos
+                    </button>
+                    <button type="button" data-filter="mesas_sillas" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        Mesas y Sillas
+                    </button>
+                    <button type="button" data-filter="roperos" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        Roperos
+                    </button>
+                    <button type="button" data-filter="placares" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        Placares
+                    </button>
+                    <button type="button" data-filter="comodas_racks" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        Cómodas y Racks
+                    </button>
+                    <button type="button" data-filter="dormitorio" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        Dormitorio
+                    </button>
+                    <button type="button" data-filter="a_medida" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-wood-50 text-charcoal border border-wood-200 hover:bg-wood-100">
+                        A Medida
+                    </button>
+                </div>
+
+                <!-- Buscador + Selector de Orden -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center pt-2 border-t border-wood-100">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-wood-600 text-sm"></i>
+                        <input type="text" id="catalog-search" placeholder="Buscar por mueble, color, material o medida..." class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-wood-50 border border-wood-200 text-sm text-charcoal placeholder:text-charcoal/50 focus:outline-none focus:ring-2 focus:ring-wood-600">
+                        <button type="button" id="clear-search-btn" aria-label="Limpiar búsqueda" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-charcoal/40 hover:text-charcoal">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label for="catalog-sort" class="text-xs font-semibold text-charcoal/70 whitespace-nowrap">Ordenar por:</label>
+                        <select id="catalog-sort" class="px-3.5 py-2.5 rounded-xl bg-wood-50 border border-wood-200 text-sm font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-wood-600">
+                            <option value="recent">Más recientes</option>
+                            <option value="price_asc">Menor precio</option>
+                            <option value="price_desc">Mayor precio</option>
+                            <option value="name_asc">Nombre (A - Z)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contador de resultados y estado de sincronización -->
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-6 text-xs font-medium text-charcoal/70">
+                <span id="results-counter">Cargando catálogo...</span>
+                <button type="button" onclick="openConsultListModal()" id="inline-consult-summary" class="hidden text-forest-800 hover:text-forest-900 font-bold underline flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span id="inline-consult-text">Tienes 0 muebles en tu lista de consulta</span>
+                </button>
+            </div>
+
+            <!-- Grilla de Productos -->
+            <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Renderizado dinámicamente por JavaScript -->
+            </div>
+
+            <!-- Estado vacío cuando no hay coincidencias -->
+            <div id="empty-catalog-msg" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-dashed border-wood-300">
+                <div class="w-16 h-16 bg-wood-100 text-wood-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-box-open text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-charcoal">No se encontraron muebles</h3>
+                <p class="text-charcoal/70 max-w-md mx-auto mt-2 mb-6">
+                    No hay muebles que coincidan con tu búsqueda o categoría seleccionada. Prueba con otro filtro o consúltanos por WhatsApp.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button type="button" onclick="resetFilters()" class="inline-flex items-center gap-2 bg-wood-800 hover:bg-wood-900 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+                        <span>Ver todo el catálogo</span>
+                    </button>
+                    <button type="button" id="empty-admin-btn" onclick="openProductModal()" class="hidden inline-flex items-center gap-2 bg-forest-800 hover:bg-forest-900 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Agregar Mueble</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PIE DE PÁGINA (FOOTER) -->
+    <footer id="contacto" class="bg-wood-900 text-wood-100 pt-14 pb-10 border-t border-wood-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-wood-800">
+                <!-- Columna Marca -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-wood-700 text-white rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-door-closed text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-serif text-xl font-bold text-white block leading-none">todo_muebles</span>
+                            <span class="text-xs uppercase tracking-widest text-wood-300 font-semibold">Catálogo de Muebles</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-wood-200/80 leading-relaxed">
+                        Muebles de madera y melamina para cada rincón del hogar: mesas, sillas, roperos, placares, cómodas y racks. Atención directa y personalizada.
+                    </p>
+                </div>
+
+                <!-- Columna Horarios y Envíos -->
+                <div>
+                    <h4 class="font-bold text-white uppercase text-xs tracking-wider mb-4">Horarios y Entregas</h4>
+                    <ul class="space-y-2.5 text-sm text-wood-200/85">
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-clock text-wood-400"></i>
+                            <span>Lunes a Sábados: 08:00 a 19:00 hs</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-truck-fast text-wood-400"></i>
+                            <span>Envíos y entregas a coordinar</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-brands fa-whatsapp text-wood-400"></i>
+                            <span>+54 9 3754 40-2784</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Columna Contacto Directo -->
+                <div>
+                    <h4 class="font-bold text-white uppercase text-xs tracking-wider mb-4">Contacto Directo</h4>
+                    <p class="text-sm text-wood-200/85 mb-4">
+                        ¿Consultas sobre stock, colores disponibles o formas de pago? Escríbenos directo a nuestro WhatsApp.
+                    </p>
+                    <a href="#" onclick="openWhatsAppGeneral(event)" class="inline-flex items-center gap-2 bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Chatear al +54 9 3754 40-2784</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-wood-300/75">
+                <p>&copy; <span id="year"></span> todo_muebles. Todos los derechos reservados.</p>
+                <!-- Botón discreto para acceso de Administrador -->
+                <button type="button" onclick="openAdminLoginModal()" id="admin-login-trigger" class="text-wood-400 hover:text-white transition-colors flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg hover:bg-wood-800">
+                    <i class="fa-solid fa-lock text-[11px]"></i>
+                    <span>Acceso Admin</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOTÓN FLOTANTE DE WHATSAPP -->
+    <a href="#" onclick="openWhatsAppGeneral(event)" aria-label="WhatsApp todo_muebles" class="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-forest-800 hover:bg-forest-900 text-white shadow-2xl flex items-center justify-center transition-transform hover:scale-105">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+    </a>
+
+    <!-- MODAL DE INICIO DE SESIÓN DE ADMINISTRADOR -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-wood-200">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-wood-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-key text-sm"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal">Acceso Admin</h3>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="admin-login-form" class="space-y-4">
+                <div>
+                    <label for="admin-password-input" class="block text-sm font-semibold text-charcoal mb-1.5">Contraseña de Administrador</label>
+                    <input type="password" id="admin-password-input" required placeholder="Ingresa tu clave..." class="w-full px-4 py-3 rounded-xl bg-wood-50 border border-wood-300 text-charcoal focus:outline-none focus:ring-2 focus:ring-wood-600">
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl border border-wood-300 font-semibold text-sm text-charcoal hover:bg-wood-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-sm">
+                        Ingresar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CAMBIAR CLAVE DE ADMINISTRADOR -->
+    <div id="change-pin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-wood-200">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-forest-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-sm"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal">Cambiar Clave Admin</h3>
+                </div>
+                <button type="button" onclick="closeChangePinModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="change-pin-form" class="space-y-4">
+                <div>
+                    <label for="new-admin-pin-input" class="block text-sm font-semibold text-charcoal mb-1.5">Nueva Contraseña (mín. 4 caracteres)</label>
+                    <input type="password" id="new-admin-pin-input" minlength="4" required placeholder="Nueva clave..." class="w-full px-4 py-3 rounded-xl bg-wood-50 border border-wood-300 text-charcoal focus:outline-none focus:ring-2 focus:ring-forest-700">
+                </div>
+                <div>
+                    <label for="confirm-admin-pin-input" class="block text-sm font-semibold text-charcoal mb-1.5">Confirmar Nueva Contraseña</label>
+                    <input type="password" id="confirm-admin-pin-input" minlength="4" required placeholder="Repite la nueva clave..." class="w-full px-4 py-3 rounded-xl bg-wood-50 border border-wood-300 text-charcoal focus:outline-none focus:ring-2 focus:ring-forest-700">
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeChangePinModal()" class="flex-1 py-2.5 rounded-xl border border-wood-300 font-semibold text-sm text-charcoal hover:bg-wood-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-sm">
+                        Guardar Clave
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDICIÓN RÁPIDA DE PRECIO -->
+    <div id="quick-price-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-wood-200">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-forest-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-tag text-sm"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-bold text-charcoal">Cambio Rápido de Precio</h3>
+                </div>
+                <button type="button" onclick="closeQuickPriceModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p id="quick-price-product-name" class="text-xs font-semibold text-wood-700 mb-3"></p>
+            <form id="quick-price-form" class="space-y-4">
+                <input type="hidden" id="quick-price-id">
+                <div>
+                    <label for="quick-price-input" class="block text-sm font-semibold text-charcoal mb-1.5">Nuevo Precio ($ ARS)</label>
+                    <input type="text" id="quick-price-input" required placeholder="Ej: $ 350.000" class="w-full px-4 py-3 rounded-xl bg-wood-50 border border-wood-300 text-charcoal font-bold text-base focus:outline-none focus:ring-2 focus:ring-forest-700">
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="closeQuickPriceModal()" class="flex-1 py-2.5 rounded-xl border border-wood-300 font-semibold text-sm text-charcoal hover:bg-wood-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-sm">
+                        Actualizar Precio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PARA CAMBIAR FOTO PRINCIPAL (PORTADA) -->
+    <div id="hero-image-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-wood-200 my-8">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-forest-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-image text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-charcoal">Foto Principal (Portada)</h3>
+                        <p class="text-xs text-charcoal/70">Visible para todos los visitantes en tiempo real</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeHeroModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="hero-image-form" class="space-y-4">
+                <div class="bg-wood-50 p-4 rounded-2xl border border-wood-200 space-y-3">
+                    <label for="hero-file-input" class="block text-sm font-semibold text-charcoal">Subir nueva foto desde tu dispositivo</label>
+                    <input type="file" id="hero-file-input" accept="image/*" class="block w-full text-xs text-charcoal file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-wood-800 file:text-white hover:file:bg-wood-900 cursor-pointer">
+                    <p class="text-[11px] text-charcoal/60">Recomendado: foto horizontal (4:3 o panorámica). Se optimizará automáticamente.</p>
+                    <div class="aspect-[4/3] w-full rounded-xl overflow-hidden border border-wood-200 bg-wood-100">
+                        <img id="hero-modal-preview" src="" alt="Vista previa de portada" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button type="button" onclick="resetHeroToDefault()" class="py-2.5 px-3.5 rounded-xl border border-wood-300 font-semibold text-xs text-wood-800 hover:bg-wood-50 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Restaurar original</span>
+                    </button>
+                    <div class="flex gap-2.5 flex-1">
+                        <button type="button" onclick="closeHeroModal()" class="flex-1 py-2.5 rounded-xl border border-wood-300 font-semibold text-sm text-charcoal hover:bg-wood-50">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold text-sm shadow-sm">
+                            Guardar Foto
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA ELIMINAR MUEBLE -->
+    <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-wood-200 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-charcoal">¿Eliminar este mueble?</h3>
+            <p class="text-sm text-charcoal/70 mt-2 mb-6">Esta acción quitará la publicación del catálogo para todos los clientes.</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-wood-300 font-semibold text-sm text-charcoal hover:bg-wood-50">
+                    Cancelar
+                </button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE LISTA DE CONSULTA MÚLTIPLE POR WHATSAPP -->
+    <div id="consult-list-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-wood-200 my-8">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-forest-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-clipboard-list text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-charcoal">Mi Lista de Consulta</h3>
+                        <p class="text-xs text-charcoal/70">Envía varios muebles juntos a nuestro WhatsApp</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeConsultListModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="consult-list-items" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                <!-- Items dinámicos -->
+            </div>
+
+            <div id="consult-list-empty" class="hidden text-center py-10 px-4 bg-wood-50 rounded-2xl border border-dashed border-wood-200">
+                <i class="fa-regular fa-folder-open text-3xl text-wood-600 mb-2"></i>
+                <p class="font-semibold text-charcoal text-sm">Tu lista de consulta está vacía</p>
+                <p class="text-xs text-charcoal/70 mt-1">Haz clic en "+ Lista" en cualquier mueble del catálogo para agrupar tus consultas.</p>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-wood-100 flex flex-col sm:flex-row gap-2.5">
+                <button type="button" id="clear-consult-list-btn" onclick="clearConsultList()" class="py-3 px-4 rounded-xl border border-wood-300 text-xs font-semibold text-charcoal hover:bg-wood-50">
+                    Vaciar lista
+                </button>
+                <button type="button" id="send-consult-list-btn" onclick="sendConsultListWhatsApp()" class="flex-1 inline-flex items-center justify-center gap-2 bg-forest-800 hover:bg-forest-900 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-md transition-all">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Enviar lista al +54 9 3754 40-2784</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALLE Y GALERÍA AGRUPADA POR MUEBLE -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-wood-200 overflow-hidden my-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Columna Izquierda: Galería con Fondo Blanco Tipo Estudio -->
+                <div class="lg:col-span-7 bg-white p-4 sm:p-6 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-wood-100">
+                    <div class="relative aspect-[4/3] w-full bg-white rounded-2xl border border-wood-100 overflow-hidden flex items-center justify-center shadow-inner">
+                        <img id="detail-main-img" src="" alt="Vista detallada del mueble" class="w-full h-full object-contain bg-white transition-all duration-300">
+                        
+                        <button type="button" id="detail-prev-btn" onclick="navigateDetailGallery(-1)" aria-label="Foto anterior" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-wood-100 text-charcoal shadow-md border border-wood-200 flex items-center justify-center transition-transform hover:scale-105">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" id="detail-next-btn" onclick="navigateDetailGallery(1)" aria-label="Foto siguiente" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-wood-100 text-charcoal shadow-md border border-wood-200 flex items-center justify-center transition-transform hover:scale-105">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <span id="detail-photo-counter" class="hidden absolute bottom-3 left-3 bg-charcoal/80 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                            1 / 1
+                        </span>
+                    </div>
+
+                    <div id="detail-thumbnails" class="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1">
+                        <!-- Miniaturas -->
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Ficha Técnica, Biografía y Edición Admin -->
+                <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between bg-wood-50/50 space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="detail-category-badge" class="bg-wood-200/80 text-wood-900 text-xs font-bold px-3 py-1 rounded-full">Categoría</span>
+                                <span id="detail-status-badge" class="bg-forest-800 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">En Stock</span>
+                                <span id="detail-promo-badge" class="hidden bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">Oferta</span>
+                            </div>
+                            <button type="button" onclick="closeProductDetailModal()" aria-label="Cerrar vista detallada" class="w-9 h-9 rounded-xl bg-white border border-wood-200 text-charcoal/70 hover:text-charcoal flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        <h3 id="detail-title" class="font-serif text-2xl font-bold text-charcoal mt-3 leading-snug"></h3>
+                        <p id="detail-price" class="text-2xl font-bold text-wood-800 mt-1.5"></p>
+
+                        <div class="mt-3.5 p-3 rounded-2xl bg-white border border-wood-200/80 space-y-2">
+                            <div>
+                                <span class="block text-[10px] uppercase tracking-wider font-bold text-wood-600">Medidas</span>
+                                <p id="detail-specs" class="text-sm font-semibold text-charcoal flex items-center gap-2 mt-0.5">
+                                    <i class="fa-solid fa-ruler-combined text-wood-700"></i>
+                                    <span></span>
+                                </p>
+                            </div>
+                            <div id="detail-variants-box" class="hidden pt-2 border-t border-wood-100">
+                                <span class="block text-[10px] uppercase tracking-wider font-bold text-wood-600">Colores / Materiales</span>
+                                <p id="detail-variants" class="text-xs font-semibold text-charcoal/90 flex items-center gap-2 mt-0.5">
+                                    <i class="fa-solid fa-palette text-wood-700"></i>
+                                    <span></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Biografía / Descripción con Edición Rápida en Línea para Admin -->
+                        <div class="mt-3.5">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs uppercase tracking-wider font-bold text-wood-700">Biografía / Descripción</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="detail-quick-bio-btn" onclick="toggleInlineBioEditor()" class="hidden text-xs font-bold text-forest-800 hover:text-forest-900 underline flex items-center gap-1">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <span>Editar texto</span>
+                                    </button>
+                                    <button type="button" id="detail-edit-full-btn" onclick="openEditFromDetail()" class="hidden text-xs font-bold text-wood-800 hover:text-wood-950 underline flex items-center gap-1">
+                                        <i class="fa-solid fa-sliders"></i>
+                                        <span>Editar todo</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="detail-desc" class="text-sm text-charcoal/85 leading-relaxed bg-white p-3.5 rounded-2xl border border-wood-200/80 min-h-[72px]"></p>
+                            
+                            <!-- Editor rápido en línea de biografía (Admin) -->
+                            <div id="inline-bio-editor" class="hidden space-y-2 mt-2">
+                                <textarea id="inline-bio-textarea" rows="4" class="w-full p-3 rounded-xl bg-white border border-forest-700 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-forest-700"></textarea>
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="cancelInlineBioEditor()" class="px-3 py-1.5 rounded-lg border border-wood-300 text-xs font-semibold text-charcoal hover:bg-wood-100">Cancelar</button>
+                                    <button type="button" onclick="saveInlineBio()" class="px-3.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold">Guardar Biografía</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <button type="button" id="detail-whatsapp-btn" class="w-full inline-flex items-center justify-center gap-2 bg-forest-800 hover:bg-forest-900 text-white text-sm font-bold px-5 py-3.5 rounded-xl shadow-md transition-all">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>Consultar este mueble por WhatsApp</span>
+                        </button>
+                        <button type="button" id="detail-share-btn" class="w-full inline-flex items-center justify-center gap-2 bg-wood-800 hover:bg-wood-900 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-sm transition-all">
+                            <i class="fa-solid fa-share-nodes text-base"></i>
+                            <span>Compartir Mueble (Foto + Enlace)</span>
+                        </button>
+                        <button type="button" id="detail-add-list-btn" class="w-full inline-flex items-center justify-center gap-1.5 bg-wood-100 hover:bg-wood-200 text-wood-900 text-xs font-bold px-3 py-2.5 rounded-xl transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Agregar a Lista de Consulta</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DEDICADO PARA COMPARTIR MUEBLE EN ESTADOS Y REDES -->
+    <div id="share-product-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-wood-200 my-8 space-y-5">
+            <div class="flex justify-between items-center pb-3 border-b border-wood-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-wood-800 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-share-nodes text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-charcoal">Compartir Mueble</h3>
+                        <p class="text-xs text-charcoal/70">Publica en tus Estados con foto y link directo</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeShareProductModal()" aria-label="Cerrar compartir" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tarjeta de Vista Previa del Enlace y Foto -->
+            <div class="rounded-2xl border border-wood-200 bg-wood-50/70 overflow-hidden shadow-sm">
+                <div class="aspect-[16/10] bg-white border-b border-wood-200 flex items-center justify-center overflow-hidden relative">
+                    <img id="share-preview-img" src="" alt="Vista previa del mueble" class="w-full h-full object-contain bg-white p-2">
+                    <span id="share-preview-price" class="absolute bottom-2.5 right-2.5 bg-wood-900/95 text-white text-xs font-bold px-3 py-1 rounded-lg shadow"></span>
+                </div>
+                <div class="p-3.5 space-y-1">
+                    <p class="text-[10px] uppercase tracking-wider font-bold text-wood-700">todo_muebles · Enlace directo</p>
+                    <h4 id="share-preview-title" class="font-serif text-base font-bold text-charcoal leading-snug"></h4>
+                    <p id="share-preview-specs" class="text-xs text-charcoal/75"></p>
+                </div>
+            </div>
+
+            <!-- Campo con Link Directo Copiable -->
+            <div>
+                <label for="share-direct-url-input" class="block text-xs font-bold text-charcoal/80 mb-1.5">Enlace directo al mueble:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="share-direct-url-input" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-xs text-charcoal font-medium focus:outline-none">
+                    <button type="button" onclick="copyShareModalUrl()" class="px-4 py-2.5 rounded-xl bg-wood-800 hover:bg-wood-900 text-white text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copiar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botones de Acción Rápida para Estados y Redes -->
+            <div class="space-y-2.5">
+                <button type="button" id="share-native-photo-btn" onclick="triggerNativeShareWithPhoto()" class="w-full inline-flex items-center justify-center gap-2 bg-forest-800 hover:bg-forest-900 text-white text-sm font-bold px-5 py-3.5 rounded-xl shadow-md transition-all">
+                    <i class="fa-solid fa-paper-plane text-base"></i>
+                    <span>Compartir Foto + Link (Estados / Celular)</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="shareViaWhatsAppStatusLink()" class="inline-flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-3 rounded-xl transition-colors">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Enviar por WhatsApp</span>
+                    </button>
+                    <button type="button" onclick="downloadProductPhotoForStatus()" class="inline-flex items-center justify-center gap-1.5 bg-wood-100 hover:bg-wood-200 text-wood-900 text-xs font-bold px-3.5 py-3 rounded-xl transition-colors">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Descargar Foto</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nota informativa sobre vista previa en Estados -->
+            <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-[11px] text-charcoal/80 leading-relaxed flex items-start gap-2">
+                <i class="fa-solid fa-circle-info text-amber-700 mt-0.5 shrink-0"></i>
+                <span><strong>Tip para Estados:</strong> Desde el celular usa <em>"Compartir Foto + Link"</em> para publicar la imagen junto al enlace directo. Si pegas solo el link en un hosting estático, WhatsApp toma la foto de portada general salvo que subas la foto junto al enlace.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ADMINISTRACIÓN (AGREGAR / EDITAR MUEBLE COMPLETO Y REORDENAR FOTOS) -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-wood-200 my-8">
+            <div class="flex justify-between items-center pb-4 border-b border-wood-100 mb-5">
+                <h3 id="modal-title" class="font-serif text-2xl font-bold text-charcoal">Agregar Nuevo Mueble</h3>
+                <button type="button" onclick="closeProductModal()" class="text-charcoal/50 hover:text-charcoal p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="admin-product-form" class="space-y-4">
+                <input type="hidden" id="edit-product-id">
+
+                <div>
+                    <label for="prod-title" class="block text-sm font-semibold text-charcoal mb-1">Nombre de la publicación / mueble *</label>
+                    <input type="text" id="prod-title" required placeholder="Ej: Placard 2 Puertas Corredizas" class="w-full px-4 py-2.5 rounded-xl bg-wood-50 border border-wood-300 focus:outline-none focus:ring-2 focus:ring-wood-600">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="prod-category" class="block text-xs font-semibold text-charcoal mb-1">Categoría *</label>
+                        <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-sm focus:outline-none focus:ring-2 focus:ring-wood-600">
+                            <option value="mesas_sillas">Mesas y Sillas</option>
+                            <option value="roperos">Roperos</option>
+                            <option value="placares">Placares</option>
+                            <option value="comodas_racks">Cómodas y Racks</option>
+                            <option value="dormitorio">Dormitorio</option>
+                            <option value="a_medida">A Medida</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="prod-status" class="block text-xs font-semibold text-charcoal mb-1">Disponibilidad *</label>
+                        <select id="prod-status" class="w-full px-3 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-sm focus:outline-none focus:ring-2 focus:ring-wood-600">
+                            <option value="En Stock">En Stock</option>
+                            <option value="Entrega Rápida">Entrega Rápida</option>
+                            <option value="Últimas Unidades">Últimas Unidades</option>
+                            <option value="Consultar Demora">Consultar Demora</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="prod-promo" class="block text-xs font-semibold text-charcoal mb-1">Etiqueta Promo</label>
+                        <select id="prod-promo" class="w-full px-3 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-sm focus:outline-none focus:ring-2 focus:ring-wood-600">
+                            <option value="">Sin etiqueta</option>
+                            <option value="Oferta">Oferta</option>
+                            <option value="Nuevo">Nuevo</option>
+                            <option value="Cuotas">Cuotas</option>
+                            <option value="Destacado">Destacado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prod-price" class="block text-sm font-semibold text-charcoal mb-1">Precio ($ ARS) *</label>
+                        <input type="text" id="prod-price" required placeholder="Ej: $ 385.000" class="w-full px-4 py-2.5 rounded-xl bg-wood-50 border border-wood-300 font-semibold focus:outline-none focus:ring-2 focus:ring-wood-600">
+                    </div>
+                    <div>
+                        <label for="prod-specs" class="block text-sm font-semibold text-charcoal mb-1">Medidas (An x Al x Prof) *</label>
+                        <input type="text" id="prod-specs" required placeholder="Ej: 180 x 210 x 60 cm" class="w-full px-4 py-2.5 rounded-xl bg-wood-50 border border-wood-300 focus:outline-none focus:ring-2 focus:ring-wood-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prod-variants" class="block text-sm font-semibold text-charcoal mb-1">Colores / Materiales disponibles (opcional)</label>
+                    <input type="text" id="prod-variants" placeholder="Ej: Cedro, Nogal, Blanco Melamina, Paraíso..." class="w-full px-4 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-sm focus:outline-none focus:ring-2 focus:ring-wood-600">
+                </div>
+
+                <div>
+                    <label for="prod-desc" class="block text-sm font-semibold text-charcoal mb-1">Biografía / Descripción detallada del mueble</label>
+                    <textarea id="prod-desc" rows="3" placeholder="Describe materiales, espesor, herrajes, cajones, terminaciones y detalles importantes..." class="w-full px-4 py-2.5 rounded-xl bg-wood-50 border border-wood-300 text-sm focus:outline-none focus:ring-2 focus:ring-wood-600"></textarea>
+                </div>
+
+                <!-- Subida y reordenamiento de múltiples fotos agrupadas por mueble -->
+                <div class="bg-wood-50 p-3.5 rounded-2xl border border-wood-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="prod-image-file" class="block text-sm font-semibold text-charcoal">Fotos del mueble (puedes subir y ordenar varias)</label>
+                        <span class="text-[11px] font-semibold text-forest-800 bg-forest-800/10 px-2 py-0.5 rounded-md">Fondo blanco + Mejora</span>
+                    </div>
+                    <input type="file" id="prod-image-file" accept="image/*" multiple class="block w-full text-xs text-charcoal file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-wood-800 file:text-white hover:file:bg-wood-900 cursor-pointer">
+                    
+                    <label class="flex items-center gap-2 text-xs text-charcoal/80 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="prod-enhance-photo" checked class="rounded text-forest-800 focus:ring-forest-700">
+                        <span>Mejorar iluminación, nitidez y encuadrar sobre fondo blanco puro</span>
+                    </label>
+
+                    <div id="prod-images-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                        <!-- Miniaturas cargadas con botones para mover orden y eliminar -->
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeProductModal()" class="flex-1 py-3 rounded-xl border border-wood-300 font-semibold text-charcoal hover:bg-wood-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="save-product-submit-btn" class="flex-1 py-3 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-semibold shadow-md">
+                        Guardar Publicación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MÓDULO PRINCIPAL CON FIREBASE FIRESTORE Y LÓGICA COMPLETA -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración global
+        const WHATSAPP_NUMBER = "5493754402784"; // +54 9 3754 40-2784
+        const WHATSAPP_DISPLAY = "+54 9 3754 40-2784";
+        const DEFAULT_ADMIN_PIN = "admin1234";
+        const STORAGE_KEY = "todo_muebles_catalogo_v3";
+        const DEFAULT_HERO_IMAGE = "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80";
+
+        // Estado de aplicación
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useCloud = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'todo-muebles-catalog';
+
+        let isAdmin = sessionStorage.getItem('todo_muebles_admin') === 'true';
+        let adminPin = localStorage.getItem('todo_muebles_admin_pin') || DEFAULT_ADMIN_PIN;
+        let currentFilter = 'todos';
+        let currentSort = 'recent';
+        let searchQuery = '';
+        let modalImagesList = [];
+        let uploadedHeroBase64 = '';
+        let productToDeleteId = null;
+        let currentDetailProductId = null;
+        let currentDetailPhotoIndex = 0;
+        let currentShareProductId = null;
+        let heroImageSrc = localStorage.getItem('todo_muebles_hero_image') || DEFAULT_HERO_IMAGE;
+        let consultList = [];
+
+        const categoryNames = {
+            mesas_sillas: 'Mesas y Sillas',
+            roperos: 'Roperos',
+            placares: 'Placares',
+            comodas_racks: 'Cómodas y Racks',
+            dormitorio: 'Dormitorio',
+            a_medida: 'A Medida'
+        };
+
+        const defaultSampleProducts = [
+            {
+                id: "301",
+                category: 'comodas_racks',
+                status: 'En Stock',
+                promo: 'Destacado',
+                title: 'Mesa de Luz / Cajonera Compacta 1 Cajón y 1 Puerta (Lustre Cedro)',
+                price: '$ 95.000',
+                specs: '45 cm ancho x 65 cm alto x 40 cm prof.',
+                variants: 'Lustre Cedro, Nogal Oscuro, Algarrobo',
+                desc: 'Mesa de luz / módulo auxiliar fabricado en madera maciza lustrada tono cedro rojizo. Cuenta con 1 cajón superior deslizable con interior de madera natural, 1 puerta inferior con bisagras metálicas y zócalo firme.',
+                image: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=900&q=85',
+                images: ['https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=900&q=85'],
+                createdAt: 1710000001000
+            },
+            {
+                id: "302",
+                category: 'comodas_racks',
+                status: 'En Stock',
+                promo: 'Oferta',
+                title: 'Chifonier / Cómoda Vertical 7 Cajones y 1 Puerta (Lustre Nogal)',
+                price: '$ 245.000',
+                specs: '85 cm ancho x 130 cm alto x 45 cm prof.',
+                variants: 'Lustre Nogal, Cedro, Blanco Melamina',
+                desc: 'Chifonier organizador de madera lustrada tono nogal oscuro. Combina columna izquierda de 7 cajones profundos con tiradores redondos y puerta lateral derecha con estantes internos.',
+                image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=85',
+                images: ['https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=85'],
+                createdAt: 1710000002000
+            }
+        ];
+
+        function loadLocalFallbackProducts() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(p => ({ ...p, id: String(p.id) }));
+                    }
+                }
+            } catch (_) {}
+            return [...defaultSampleProducts];
+        }
+
+        let products = loadLocalFallbackProducts();
+
+        // Inicializar Firebase y Autenticación
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    throw new Error('Configuración de nube no disponible');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) throw new Error('Usuario no autenticado');
+
+                useCloud = true;
+                startRealtimeListeners();
+            } catch (err) {
+                useCloud = false;
+                updateCloudStatusUI(false);
+                applyHeroImage();
+                renderCatalog();
+                checkUrlSharedProduct();
+            }
+        }
+
+        function updateCloudStatusUI(connected) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (connected) {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Nube Activa</span>`;
+            } else {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Modo Local</span>`;
+            }
+        }
+
+        // Escucha en tiempo real de productos y configuración del sitio
+        function startRealtimeListeners() {
+            if (!useCloud || !db || !currentUser) return;
+            updateCloudStatusUI(true);
+
+            // 1. Escuchar colección pública de muebles
+            const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'muebles');
+            let firstSnapshotHandled = false;
+
+            onSnapshot(productsCol, async (snapshot) => {
+                if (snapshot.empty && !firstSnapshotHandled) {
+                    firstSnapshotHandled = true;
+                    // Sembrar muebles iniciales en Firestore
+                    for (const sample of products) {
+                        await saveProductToStore(sample, true);
+                    }
+                    return;
+                }
+                firstSnapshotHandled = true;
+
+                const cloudItems = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const imgs = Array.isArray(data.images) && data.images.length
+                        ? data.images
+                        : (data.image ? [data.image] : []);
+                    cloudItems.push({
+                        ...data,
+                        id: String(docSnap.id),
+                        image: imgs[0] || '',
+                        images: imgs
+                    });
+                });
+
+                products = cloudItems;
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                } catch (_) {}
+
+                renderCatalog();
+                checkUrlSharedProduct();
+
+                // Si hay un modal de detalle abierto, refrescar sus datos en vivo
+                if (currentDetailProductId) {
+                    const updated = products.find(p => String(p.id) === String(currentDetailProductId));
+                    if (updated) {
+                        refreshDetailModalContent(updated);
+                    }
+                }
+            }, (error) => {
+                console.error('Error sincronizando muebles:', error);
+                updateCloudStatusUI(false);
+            });
+
+            // 2. Escuchar configuración pública del sitio (Foto portada y clave admin)
+            const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'general');
+            onSnapshot(settingsDoc, (docSnap) => {
+                if (docSnap.exists()) {
+                    const cfg = docSnap.data();
+                    if (cfg.heroImage) {
+                        heroImageSrc = cfg.heroImage;
+                        try { localStorage.setItem('todo_muebles_hero_image', heroImageSrc); } catch (_) {}
+                    } else {
+                        heroImageSrc = DEFAULT_HERO_IMAGE;
+                    }
+                    if (cfg.adminPin) {
+                        adminPin = cfg.adminPin;
+                        try { localStorage.setItem('todo_muebles_admin_pin', adminPin); } catch (_) {}
+                    }
+                    applyHeroImage();
+                }
+            }, (error) => {
+                console.error('Error sincronizando configuración:', error);
+            });
+        }
+
+        async function saveProductToStore(productObj, silent = false) {
+            const cleanObj = {
+                ...productObj,
+                id: String(productObj.id),
+                image: (productObj.images && productObj.images[0]) || productObj.image || '',
+                images: productObj.images || (productObj.image ? [productObj.image] : [])
+            };
+
+            if (useCloud && db && currentUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'muebles', cleanObj.id);
+                    await setDoc(docRef, cleanObj);
+                    return true;
+                } catch (err) {
+                    if (!silent) showToast('Error al guardar en la nube (verifica el tamaño de las fotos)', 'error');
+                    return false;
+                }
+            } else {
+                const idx = products.findIndex(p => String(p.id) === cleanObj.id);
+                if (idx !== -1) {
+                    products[idx] = cleanObj;
+                } else {
+                    products.unshift(cleanObj);
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                } catch (_) {
+                    if (!silent) showToast('Memoria local llena, reduce la cantidad de fotos', 'error');
+                }
+                renderCatalog();
+                return true;
+            }
+        }
+
+        async function deleteProductFromStore(productId) {
+            const strId = String(productId);
+            if (useCloud && db && currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'muebles', strId));
+                    return true;
+                } catch (err) {
+                    showToast('No se pudo eliminar en la nube', 'error');
+                    return false;
+                }
+            } else {
+                products = products.filter(p => String(p.id) !== strId);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                renderCatalog();
+                return true;
+            }
+        }
+
+        async function saveSiteConfig(partialData) {
+            if (useCloud && db && currentUser) {
+                try {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'general');
+                    await setDoc(settingsRef, partialData, { merge: true });
+                    return true;
+                } catch (err) {
+                    showToast('No se pudo guardar la configuración en la nube', 'error');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Año dinámico en footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Menú móvil
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Notificaciones Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-red-800' : 'bg-forest-900';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-wood-300 text-base shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function applyHeroImage() {
+            const heroImgEl = document.getElementById('hero-main-image');
+            if (heroImgEl) {
+                heroImgEl.src = heroImageSrc || DEFAULT_HERO_IMAGE;
+            }
+        }
+
+        // Parsear precio numérico para ordenamiento
+        function parseNumericPrice(priceStr) {
+            if (!priceStr) return Number.MAX_SAFE_INTEGER;
+            const digits = String(priceStr).replace(/[^\d]/g, '');
+            if (!digits) return Number.MAX_SAFE_INTEGER;
+            return parseInt(digits, 10);
+        }
+
+        // Exportar e Importar Respaldo JSON
+        window.exportCatalogJSON = function() {
+            const payload = {
+                version: 3,
+                heroImage: heroImageSrc !== DEFAULT_HERO_IMAGE ? heroImageSrc : null,
+                products: products
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "catalogo_todo_muebles.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Respaldo del catálogo descargado');
+        };
+
+        const importCatalogInput = document.getElementById('import-catalog-file');
+        if (importCatalogInput) {
+            importCatalogInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async function(evt) {
+                    try {
+                        const parsed = JSON.parse(evt.target.result);
+                        let importedList = [];
+                        if (Array.isArray(parsed)) {
+                            importedList = parsed;
+                        } else if (parsed && Array.isArray(parsed.products)) {
+                            importedList = parsed.products;
+                            if (parsed.heroImage) {
+                                heroImageSrc = parsed.heroImage;
+                                localStorage.setItem('todo_muebles_hero_image', heroImageSrc);
+                                applyHeroImage();
+                                await saveSiteConfig({ heroImage: heroImageSrc });
+                            }
+                        } else {
+                            throw new Error('Formato inválido');
+                        }
+
+                        showToast('Importando publicaciones...');
+                        for (const item of importedList) {
+                            await saveProductToStore({
+                                ...item,
+                                id: String(item.id || Date.now() + Math.floor(Math.random() * 1000))
+                            }, true);
+                        }
+                        showToast('Catálogo importado y sincronizado');
+                    } catch (err) {
+                        showToast('El archivo JSON no es válido', 'error');
+                    }
+                    importCatalogInput.value = '';
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // Actualizar interfaz Admin
+        function updateAdminUI() {
+            const banner = document.getElementById('admin-banner');
+            const actionBtn = document.getElementById('admin-catalog-action');
+            const editHeroBtn = document.getElementById('edit-hero-btn');
+            const emptyAdminBtn = document.getElementById('empty-admin-btn');
+
+            if (isAdmin) {
+                banner.classList.remove('hidden');
+                actionBtn.classList.remove('hidden');
+                editHeroBtn.classList.remove('hidden');
+                emptyAdminBtn.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+                actionBtn.classList.add('hidden');
+                editHeroBtn.classList.add('hidden');
+                emptyAdminBtn.classList.add('hidden');
+            }
+            renderCatalog();
+        }
+
+        // Login y Cambio de PIN Admin
+        window.openAdminLoginModal = function() {
+            if (isAdmin) {
+                openProductModal();
+                return;
+            }
+            document.getElementById('admin-login-form').reset();
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-password-input').focus(), 50);
+        };
+
+        window.closeAdminLoginModal = function() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        };
+
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-password-input').value.trim();
+            if (pin === adminPin) {
+                isAdmin = true;
+                sessionStorage.setItem('todo_muebles_admin', 'true');
+                closeAdminLoginModal();
+                updateAdminUI();
+                showToast('Modo Administrador activado');
+            } else {
+                showToast('Contraseña incorrecta', 'error');
+            }
+        });
+
+        window.logoutAdmin = function() {
+            isAdmin = false;
+            sessionStorage.removeItem('todo_muebles_admin');
+            updateAdminUI();
+            showToast('Sesión de administrador cerrada');
+        };
+
+        window.openChangePinModal = function() {
+            document.getElementById('change-pin-form').reset();
+            document.getElementById('change-pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('new-admin-pin-input').focus(), 50);
+        };
+
+        window.closeChangePinModal = function() {
+            document.getElementById('change-pin-modal').classList.add('hidden');
+        };
+
+        document.getElementById('change-pin-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('new-admin-pin-input').value.trim();
+            const confirmPin = document.getElementById('confirm-admin-pin-input').value.trim();
+
+            if (newPin.length < 4) {
+                showToast('La clave debe tener al menos 4 caracteres', 'error');
+                return;
+            }
+            if (newPin !== confirmPin) {
+                showToast('Las contraseñas no coinciden', 'error');
+                return;
+            }
+
+            adminPin = newPin;
+            localStorage.setItem('todo_muebles_admin_pin', newPin);
+            await saveSiteConfig({ adminPin: newPin });
+            closeChangePinModal();
+            showToast('Clave de administrador actualizada');
+        });
+
+        // Procesamiento de foto hacia fondo blanco puro tipo estudio (optimizado para nube)
+        function processDataUrlWithStudioWhite(dataUrl, maxWidth = 760) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const targetW = Math.round(img.width * scale);
+                    const targetH = Math.round(img.height * scale);
+
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext('2d');
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, targetW, targetH);
+                    ctx.filter = 'brightness(1.05) contrast(1.05) saturate(1.04)';
+                    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                    try {
+                        const imgData = ctx.getImageData(0, 0, targetW, targetH);
+                        const d = imgData.data;
+                        const corners = [
+                            0,
+                            (targetW - 1) * 4,
+                            ((targetH - 1) * targetW) * 4,
+                            ((targetH - 1) * targetW + (targetW - 1)) * 4
+                        ];
+                        let bgR = 0, bgG = 0, bgB = 0;
+                        corners.forEach(c => { bgR += d[c]; bgG += d[c + 1]; bgB += d[c + 2]; });
+                        bgR /= 4; bgG /= 4; bgB /= 4;
+
+                        const isNeutralBg = Math.max(bgR, bgG, bgB) - Math.min(bgR, bgG, bgB) < 35 && (bgR + bgG + bgB) / 3 > 125;
+                        if (isNeutralBg) {
+                            for (let i = 0; i < d.length; i += 4) {
+                                const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+                                if (dist < 42) {
+                                    d[i] = 255;
+                                    d[i + 1] = 255;
+                                    d[i + 2] = 255;
+                                } else if (dist < 62) {
+                                    const blend = (dist - 42) / 20;
+                                    d[i] = Math.round(255 * (1 - blend) + d[i] * blend);
+                                    d[i + 1] = Math.round(255 * (1 - blend) + d[i + 1] * blend);
+                                    d[i + 2] = Math.round(255 * (1 - blend) + d[i + 2] * blend);
+                                }
+                            }
+                            ctx.putImageData(imgData, 0, 0);
+                        }
+                    } catch (_) {}
+
+                    resolve({
+                        base64: canvas.toDataURL('image/jpeg', 0.76)
+                    });
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        function compressImageFile(file, maxWidth, enhanceWhiteStudio, callback) {
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                if (enhanceWhiteStudio) {
+                    const processed = await processDataUrlWithStudioWhite(event.target.result, maxWidth);
+                    callback(processed.base64);
+                    return;
+                }
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const targetW = Math.round(img.width * scale);
+                    const targetH = Math.round(img.height * scale);
+
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext('2d');
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, targetW, targetH);
+                    ctx.drawImage(img, 0, 0, targetW, targetH);
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Gestión de Foto Principal (Portada)
+        window.openHeroModal = function() {
+            uploadedHeroBase64 = '';
+            document.getElementById('hero-image-form').reset();
+            document.getElementById('hero-modal-preview').src = heroImageSrc || DEFAULT_HERO_IMAGE;
+            document.getElementById('hero-image-modal').classList.remove('hidden');
+        };
+
+        window.closeHeroModal = function() {
+            document.getElementById('hero-image-modal').classList.add('hidden');
+        };
+
+        document.getElementById('hero-file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 1000, false, function(base64) {
+                uploadedHeroBase64 = base64;
+                document.getElementById('hero-modal-preview').src = base64;
+            });
+        });
+
+        document.getElementById('hero-image-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (uploadedHeroBase64) {
+                heroImageSrc = uploadedHeroBase64;
+                try { localStorage.setItem('todo_muebles_hero_image', heroImageSrc); } catch (_) {}
+                applyHeroImage();
+                const saved = await saveSiteConfig({ heroImage: heroImageSrc });
+                if (saved) showToast('Foto principal actualizada');
+            }
+            closeHeroModal();
+        });
+
+        window.resetHeroToDefault = async function() {
+            heroImageSrc = DEFAULT_HERO_IMAGE;
+            uploadedHeroBase64 = '';
+            localStorage.removeItem('todo_muebles_hero_image');
+            applyHeroImage();
+            document.getElementById('hero-modal-preview').src = DEFAULT_HERO_IMAGE;
+            await saveSiteConfig({ heroImage: null });
+            showToast('Portada restaurada a la imagen original');
+        };
+
+        // Modal Agregar / Editar Mueble (con reordenamiento de fotos)
+        function renderModalImagesPreview() {
+            const grid = document.getElementById('prod-images-preview-grid');
+            if (!modalImagesList.length) {
+                grid.innerHTML = '';
+                return;
+            }
+            grid.innerHTML = modalImagesList.map((src, idx) => `
+                <div class="relative aspect-[4/3] rounded-xl overflow-hidden border ${idx === 0 ? 'border-forest-800 ring-2 ring-forest-700/30' : 'border-wood-300'} bg-white group">
+                    <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-contain bg-white">
+                    ${idx === 0
+                        ? `<span class="absolute top-1.5 left-1.5 bg-forest-800 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">Portada</span>`
+                        : `<button type="button" onclick="setModalImageAsCover(${idx})" title="Establecer como portada" class="absolute top-1.5 left-1.5 bg-white/95 hover:bg-forest-800 hover:text-white text-charcoal text-[10px] font-bold px-2 py-0.5 rounded-md border border-wood-200 shadow">Portada</button>`
+                    }
+                    <button type="button" onclick="removeModalImage(${idx})" aria-label="Quitar foto" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs flex items-center justify-center shadow">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div class="absolute bottom-1.5 inset-x-1.5 flex justify-between items-center">
+                        <button type="button" onclick="moveModalImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="Mover izquierda" class="w-6 h-6 rounded-md bg-white/95 text-charcoal border border-wood-200 text-xs flex items-center justify-center shadow disabled:opacity-30">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <span class="bg-charcoal/75 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">${idx + 1}/${modalImagesList.length}</span>
+                        <button type="button" onclick="moveModalImage(${idx}, 1)" ${idx === modalImagesList.length - 1 ? 'disabled' : ''} aria-label="Mover derecha" class="w-6 h-6 rounded-md bg-white/95 text-charcoal border border-wood-200 text-xs flex items-center justify-center shadow disabled:opacity-30">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.moveModalImage = function(index, dir) {
+            const target = index + dir;
+            if (target < 0 || target >= modalImagesList.length) return;
+            const temp = modalImagesList[index];
+            modalImagesList[index] = modalImagesList[target];
+            modalImagesList[target] = temp;
+            renderModalImagesPreview();
+        };
+
+        window.setModalImageAsCover = function(index) {
+            if (index <= 0 || index >= modalImagesList.length) return;
+            const [selected] = modalImagesList.splice(index, 1);
+            modalImagesList.unshift(selected);
+            renderModalImagesPreview();
+        };
+
+        window.removeModalImage = function(index) {
+            modalImagesList.splice(index, 1);
+            renderModalImagesPreview();
+        };
+
+        document.getElementById('prod-image-file').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const enhance = document.getElementById('prod-enhance-photo').checked;
+
+            if (modalImagesList.length + files.length > 6) {
+                showToast('Máximo 6 fotos por mueble para mantener carga rápida', 'error');
+            }
+            const allowedFiles = files.slice(0, Math.max(0, 6 - modalImagesList.length));
+
+            allowedFiles.forEach(file => {
+                compressImageFile(file, 760, enhance, function(base64) {
+                    modalImagesList.push(base64);
+                    renderModalImagesPreview();
+                });
+            });
+            e.target.value = '';
+        });
+
+        window.openProductModal = function(productId = null) {
+            const modal = document.getElementById('product-modal');
+            const form = document.getElementById('admin-product-form');
+            form.reset();
+            modalImagesList = [];
+
+            if (productId !== null) {
+                const prod = products.find(p => String(p.id) === String(productId));
+                if (!prod) return;
+                document.getElementById('modal-title').textContent = 'Editar Publicación';
+                document.getElementById('edit-product-id').value = String(prod.id);
+                document.getElementById('prod-title').value = prod.title;
+                document.getElementById('prod-category').value = prod.category || 'mesas_sillas';
+                document.getElementById('prod-status').value = prod.status || 'En Stock';
+                document.getElementById('prod-promo').value = prod.promo || '';
+                document.getElementById('prod-price').value = prod.price || '';
+                document.getElementById('prod-specs').value = prod.specs || '';
+                document.getElementById('prod-variants').value = prod.variants || '';
+                document.getElementById('prod-desc').value = prod.desc || '';
+                modalImagesList = Array.isArray(prod.images) && prod.images.length
+                    ? [...prod.images]
+                    : (prod.image ? [prod.image] : []);
+            } else {
+                document.getElementById('modal-title').textContent = 'Agregar Nueva Publicación';
+                document.getElementById('edit-product-id').value = '';
+            }
+            renderModalImagesPreview();
+            modal.classList.remove('hidden');
+        };
+
+        window.closeProductModal = function() {
+            document.getElementById('product-modal').classList.add('hidden');
+        };
+
+        document.getElementById('admin-product-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('save-product-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Guardando...';
+
+            const editId = document.getElementById('edit-product-id').value;
+            const title = document.getElementById('prod-title').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const status = document.getElementById('prod-status').value;
+            const promo = document.getElementById('prod-promo').value;
+            const price = document.getElementById('prod-price').value.trim();
+            const specs = document.getElementById('prod-specs').value.trim();
+            const variants = document.getElementById('prod-variants').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+
+            const finalImages = modalImagesList.length > 0
+                ? [...modalImagesList]
+                : ['https://placehold.co/800x600/ffffff/563a27?text=todo_muebles'];
+
+            const existing = editId ? products.find(p => String(p.id) === String(editId)) : null;
+
+            const payload = {
+                id: editId ? String(editId) : String(Date.now()),
+                title,
+                category,
+                status,
+                promo,
+                price,
+                specs,
+                variants,
+                desc,
+                image: finalImages[0],
+                images: finalImages,
+                createdAt: existing && existing.createdAt ? existing.createdAt : Date.now()
+            };
+
+            const ok = await saveProductToStore(payload);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Guardar Publicación';
+
+            if (ok) {
+                showToast(editId ? 'Publicación actualizada' : 'Nueva publicación agregada');
+                closeProductModal();
+            }
+        });
+
+        // Vista detallada y edición rápida de biografía en línea
+        function refreshDetailModalContent(prod) {
+            const imgs = Array.isArray(prod.images) && prod.images.length
+                ? prod.images
+                : [prod.image || 'https://placehold.co/800x600/ffffff/563a27?text=todo_muebles'];
+
+            if (currentDetailPhotoIndex >= imgs.length) currentDetailPhotoIndex = 0;
+
+            document.getElementById('detail-category-badge').textContent = categoryNames[prod.category] || 'Mueble';
+            const statusBadge = document.getElementById('detail-status-badge');
+            if (prod.status) {
+                statusBadge.textContent = prod.status;
+                statusBadge.classList.remove('hidden');
+            } else {
+                statusBadge.classList.add('hidden');
+            }
+
+            const promoBadge = document.getElementById('detail-promo-badge');
+            if (prod.promo) {
+                promoBadge.textContent = prod.promo;
+                promoBadge.classList.remove('hidden');
+            } else {
+                promoBadge.classList.add('hidden');
+            }
+
+            document.getElementById('detail-title').textContent = prod.title;
+            document.getElementById('detail-price').textContent = prod.price || 'Consultar precio';
+            document.getElementById('detail-specs').querySelector('span').textContent = prod.specs || 'Consultar medidas';
+
+            const variantsBox = document.getElementById('detail-variants-box');
+            if (prod.variants) {
+                document.getElementById('detail-variants').querySelector('span').textContent = prod.variants;
+                variantsBox.classList.remove('hidden');
+            } else {
+                variantsBox.classList.add('hidden');
+            }
+
+            document.getElementById('detail-desc').textContent = prod.desc || 'Mueble fabricado con materiales de primera calidad y excelentes terminaciones. Consulta colores disponibles.';
+
+            const quickBioBtn = document.getElementById('detail-quick-bio-btn');
+            const editFullBtn = document.getElementById('detail-edit-full-btn');
+            if (isAdmin) {
+                quickBioBtn.classList.remove('hidden');
+                editFullBtn.classList.remove('hidden');
+            } else {
+                quickBioBtn.classList.add('hidden');
+                editFullBtn.classList.add('hidden');
+            }
+
+            document.getElementById('detail-whatsapp-btn').onclick = function() {
+                consultProduct(prod.title, prod.price || '');
+            };
+            document.getElementById('detail-add-list-btn').onclick = function() {
+                addToConsultList(prod.id);
+            };
+            document.getElementById('detail-share-btn').onclick = function() {
+                openShareProductModal(prod.id);
+            };
+
+            updateMetaTagsForProduct(prod);
+            updateDetailGalleryView(imgs);
+        }
+
+        window.openProductDetailModal = function(productId) {
+            const prod = products.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+
+            currentDetailProductId = String(productId);
+            currentDetailPhotoIndex = 0;
+            cancelInlineBioEditor();
+            refreshDetailModalContent(prod);
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+        };
+
+        function updateDetailGalleryView(imgs) {
+            const mainImg = document.getElementById('detail-main-img');
+            const prevBtn = document.getElementById('detail-prev-btn');
+            const nextBtn = document.getElementById('detail-next-btn');
+            const counter = document.getElementById('detail-photo-counter');
+            const thumbsContainer = document.getElementById('detail-thumbnails');
+
+            mainImg.src = imgs[currentDetailPhotoIndex];
+
+            if (imgs.length > 1) {
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                counter.classList.remove('hidden');
+                counter.textContent = `${currentDetailPhotoIndex + 1} / ${imgs.length}`;
+
+                thumbsContainer.innerHTML = imgs.map((src, idx) => `
+                    <button type="button" onclick="selectDetailPhoto(${idx})" class="w-16 h-12 rounded-xl overflow-hidden border-2 bg-white shrink-0 transition-all ${idx === currentDetailPhotoIndex ? 'border-wood-800 scale-105 shadow-sm' : 'border-wood-200 opacity-70 hover:opacity-100'}">
+                        <img src="${src}" alt="Vista ${idx + 1}" class="w-full h-full object-contain bg-white">
+                    </button>
+                `).join('');
+            } else {
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                counter.classList.add('hidden');
+                thumbsContainer.innerHTML = '';
+            }
+        }
+
+        window.selectDetailPhoto = function(index) {
+            const prod = products.find(p => String(p.id) === String(currentDetailProductId));
+            if (!prod) return;
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            currentDetailPhotoIndex = index;
+            updateDetailGalleryView(imgs);
+        };
+
+        window.navigateDetailGallery = function(step) {
+            const prod = products.find(p => String(p.id) === String(currentDetailProductId));
+            if (!prod) return;
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            currentDetailPhotoIndex = (currentDetailPhotoIndex + step + imgs.length) % imgs.length;
+            updateDetailGalleryView(imgs);
+        };
+
+        window.closeProductDetailModal = function() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+            cancelInlineBioEditor();
+            currentDetailProductId = null;
+            resetDefaultMetaTags();
+        };
+
+        // Editor rápido de biografía en línea
+        window.toggleInlineBioEditor = function() {
+            const prod = products.find(p => String(p.id) === String(currentDetailProductId));
+            if (!prod) return;
+            document.getElementById('detail-desc').classList.add('hidden');
+            document.getElementById('inline-bio-editor').classList.remove('hidden');
+            const textarea = document.getElementById('inline-bio-textarea');
+            textarea.value = prod.desc || '';
+            textarea.focus();
+        };
+
+        window.cancelInlineBioEditor = function() {
+            document.getElementById('detail-desc').classList.remove('hidden');
+            document.getElementById('inline-bio-editor').classList.add('hidden');
+        };
+
+        window.saveInlineBio = async function() {
+            const prod = products.find(p => String(p.id) === String(currentDetailProductId));
+            if (!prod) return;
+            const newBio = document.getElementById('inline-bio-textarea').value.trim();
+            const updatedProd = { ...prod, desc: newBio };
+            const ok = await saveProductToStore(updatedProd);
+            if (ok) {
+                cancelInlineBioEditor();
+                refreshDetailModalContent(updatedProd);
+                showToast('Biografía del mueble actualizada');
+            }
+        };
+
+        window.openEditFromDetail = function() {
+            const idToEdit = currentDetailProductId;
+            closeProductDetailModal();
+            if (idToEdit) {
+                openProductModal(idToEdit);
+            }
+        };
+
+        // Construir URL directa limpia al mueble (?mueble=ID)
+        function buildProductDirectUrl(productId) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const params = new URLSearchParams(window.location.search);
+            params.set('mueble', String(productId));
+            return `${baseUrl}?${params.toString()}`;
+        }
+
+        // Actualizar etiquetas Open Graph y título de la página
+        function updateMetaTagsForProduct(prod) {
+            if (!prod) return;
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            const cover = imgs[0] || DEFAULT_HERO_IMAGE;
+            const titleText = `${prod.title}${prod.price ? ' - ' + prod.price : ''} | todo_muebles`;
+            const descText = `${prod.specs ? 'Medidas: ' + prod.specs + '. ' : ''}${prod.desc || 'Consulta stock y envíos en todo_muebles.'}`;
+
+            document.title = titleText;
+            const ogTitle = document.getElementById('og-title');
+            const ogDesc = document.getElementById('og-description');
+            const ogImg = document.getElementById('og-image');
+            const ogUrl = document.getElementById('og-url');
+
+            if (ogTitle) ogTitle.setAttribute('content', titleText);
+            if (ogDesc) ogDesc.setAttribute('content', descText);
+            if (ogImg) ogImg.setAttribute('content', cover);
+            if (ogUrl) ogUrl.setAttribute('content', buildProductDirectUrl(prod.id));
+        }
+
+        function resetDefaultMetaTags() {
+            document.title = 'todo_muebles | Catálogo de Muebles';
+            const ogTitle = document.getElementById('og-title');
+            const ogDesc = document.getElementById('og-description');
+            const ogImg = document.getElementById('og-image');
+            const ogUrl = document.getElementById('og-url');
+
+            if (ogTitle) ogTitle.setAttribute('content', 'todo_muebles | Catálogo de Muebles');
+            if (ogDesc) ogDesc.setAttribute('content', 'Muebles de madera y melamina hechos para durar. Consulta precios, medidas y disponibilidad.');
+            if (ogImg) ogImg.setAttribute('content', heroImageSrc || DEFAULT_HERO_IMAGE);
+            if (ogUrl) ogUrl.setAttribute('content', window.location.origin + window.location.pathname);
+        }
+
+        // Abrir Modal Dedicado de Compartir Mueble
+        window.openShareProductModal = function(productId) {
+            const prod = products.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+
+            currentShareProductId = String(prod.id);
+            updateMetaTagsForProduct(prod);
+
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            const cover = imgs[0] || 'https://placehold.co/800x600/ffffff/563a27?text=todo_muebles';
+            const directUrl = buildProductDirectUrl(prod.id);
+
+            document.getElementById('share-preview-img').src = cover;
+            document.getElementById('share-preview-title').textContent = prod.title;
+            document.getElementById('share-preview-specs').textContent = `${prod.specs ? 'Medidas: ' + prod.specs : ''}${prod.variants ? ' · ' + prod.variants : ''}`;
+
+            const priceBadge = document.getElementById('share-preview-price');
+            if (prod.price) {
+                priceBadge.textContent = prod.price;
+                priceBadge.classList.remove('hidden');
+            } else {
+                priceBadge.classList.add('hidden');
+            }
+
+            document.getElementById('share-direct-url-input').value = directUrl;
+            document.getElementById('share-product-modal').classList.remove('hidden');
+        };
+
+        window.closeShareProductModal = function() {
+            document.getElementById('share-product-modal').classList.add('hidden');
+            currentShareProductId = null;
+        };
+
+        window.copyShareModalUrl = function() {
+            const input = document.getElementById('share-direct-url-input');
+            if (!input || !input.value) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('¡Enlace directo copiado al portapapeles!');
+        };
+
+        // Convertir imagen (Base64 o URL) a objeto File para compartir nativamente con foto
+        async function getImageFileFromSource(src, filenameBase) {
+            try {
+                if (src.startsWith('data:image/')) {
+                    const parts = src.split(',');
+                    const mimeMatch = parts[0].match(/:(.*?);/);
+                    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+                    const bstr = atob(parts[1]);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                        u8arr[n] = bstr.charCodeAt(n);
+                    }
+                    return new File([u8arr], `${filenameBase}.jpg`, { type: mime });
+                } else {
+                    const response = await fetch(src, { mode: 'cors' });
+                    const blob = await response.blob();
+                    return new File([blob], `${filenameBase}.jpg`, { type: blob.type || 'image/jpeg' });
+                }
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Compartir nativo con Foto + Enlace (ideal para Estados de WhatsApp / Instagram desde móvil)
+        window.triggerNativeShareWithPhoto = async function() {
+            const prod = products.find(p => String(p.id) === String(currentShareProductId));
+            if (!prod) return;
+
+            const directUrl = buildProductDirectUrl(prod.id);
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            const cover = imgs[0];
+            const shareText = `🪑 *${prod.title}*${prod.price ? '\n💰 Precio: ' + prod.price : ''}${prod.specs ? '\n📏 Medidas: ' + prod.specs : ''}\n\n👉 Mira más fotos y detalles aquí:\n${directUrl}`;
+
+            if (navigator.share) {
+                try {
+                    const safeSlug = (prod.title || 'mueble').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+                    const photoFile = cover ? await getImageFileFromSource(cover, safeSlug) : null;
+
+                    if (photoFile && navigator.canShare && navigator.canShare({ files: [photoFile] })) {
+                        await navigator.share({
+                            title: prod.title,
+                            text: shareText,
+                            files: [photoFile]
+                        });
+                        showToast('¡Compartido con foto y enlace!');
+                        return;
+                    }
+
+                    await navigator.share({
+                        title: `${prod.title} | todo_muebles`,
+                        text: shareText,
+                        url: directUrl
+                    });
+                    showToast('¡Enlace compartido!');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Respaldo automático en computadora si Web Share API no está disponible
+            copyShareModalUrl();
+            shareViaWhatsAppStatusLink();
+        };
+
+        // Enviar mensaje formateado por WhatsApp para reenviar a Estados
+        window.shareViaWhatsAppStatusLink = function() {
+            const prod = products.find(p => String(p.id) === String(currentShareProductId));
+            if (!prod) return;
+            const directUrl = buildProductDirectUrl(prod.id);
+            const msg = `🪑 *${prod.title}*${prod.price ? '\n💰 Precio: ' + prod.price : ''}${prod.specs ? '\n📏 Medidas: ' + prod.specs : ''}\n\n👉 Mira todas las fotos y consúltanos aquí:\n${directUrl}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        };
+
+        // Descargar foto limpia del mueble lista para subir a Estados
+        window.downloadProductPhotoForStatus = function() {
+            const prod = products.find(p => String(p.id) === String(currentShareProductId));
+            if (!prod) return;
+            const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [prod.image];
+            const cover = imgs[0];
+            if (!cover) return;
+
+            const safeName = (prod.title || 'mueble_todo_muebles').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 35);
+            const link = document.createElement('a');
+            link.href = cover;
+            link.download = `${safeName}.jpg`;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('Descargando foto lista para tus Estados...');
+        };
+
+        // Acceso rápido al modal de compartir desde la tarjeta
+        window.shareProductLink = function(productId) {
+            openShareProductModal(productId);
+        };
+
+        let sharedLinkChecked = false;
+        function checkUrlSharedProduct() {
+            if (sharedLinkChecked) return;
+            const params = new URLSearchParams(window.location.search);
+            const sharedId = params.get('mueble');
+            if (sharedId && products.some(p => String(p.id) === String(sharedId))) {
+                sharedLinkChecked = true;
+                openProductDetailModal(sharedId);
+            }
+        }
+
+        // Lista de Consulta Múltiple por WhatsApp
+        function updateConsultListUI() {
+            const badge = document.getElementById('consult-list-badge');
+            const inlineSummary = document.getElementById('inline-consult-summary');
+            const inlineText = document.getElementById('inline-consult-text');
+
+            badge.textContent = consultList.length;
+            if (consultList.length > 0) {
+                inlineSummary.classList.remove('hidden');
+                inlineText.textContent = `Tienes ${consultList.length} ${consultList.length === 1 ? 'mueble' : 'muebles'} en tu lista de consulta`;
+            } else {
+                inlineSummary.classList.add('hidden');
+            }
+        }
+
+        window.addToConsultList = function(productId) {
+            const prod = products.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+            if (consultList.some(item => String(item.id) === String(productId))) {
+                showToast('Este mueble ya está en tu lista de consulta');
+                return;
+            }
+            consultList.push({
+                id: String(prod.id),
+                title: prod.title,
+                price: prod.price || 'Consultar precio',
+                specs: prod.specs || '',
+                image: (prod.images && prod.images[0]) || prod.image
+            });
+            updateConsultListUI();
+            showToast(`Agregado a tu lista (${consultList.length})`);
+        };
+
+        window.removeFromConsultList = function(productId) {
+            consultList = consultList.filter(item => String(item.id) !== String(productId));
+            updateConsultListUI();
+            renderConsultListModal();
+        };
+
+        window.clearConsultList = function() {
+            consultList = [];
+            updateConsultListUI();
+            renderConsultListModal();
+        };
+
+        window.openConsultListModal = function() {
+            renderConsultListModal();
+            document.getElementById('consult-list-modal').classList.remove('hidden');
+        };
+
+        window.closeConsultListModal = function() {
+            document.getElementById('consult-list-modal').classList.add('hidden');
+        };
+
+        function renderConsultListModal() {
+            const itemsContainer = document.getElementById('consult-list-items');
+            const emptyBox = document.getElementById('consult-list-empty');
+            const sendBtn = document.getElementById('send-consult-list-btn');
+            const clearBtn = document.getElementById('clear-consult-list-btn');
+
+            if (consultList.length === 0) {
+                itemsContainer.innerHTML = '';
+                emptyBox.classList.remove('hidden');
+                sendBtn.classList.add('opacity-50', 'pointer-events-none');
+                clearBtn.classList.add('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+            clearBtn.classList.remove('hidden');
+
+            itemsContainer.innerHTML = consultList.map((item, index) => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-wood-50 border border-wood-200">
+                    <img src="${item.image}" alt="${item.title}" class="w-14 h-12 rounded-xl object-contain bg-white border border-wood-100 shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-charcoal truncate">${index + 1}. ${item.title}</p>
+                        <p class="text-xs font-semibold text-wood-800">${item.price}</p>
+                    </div>
+                    <button type="button" onclick="removeFromConsultList('${item.id}')" aria-label="Quitar de la lista" class="w-8 h-8 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-wood-200 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.sendConsultListWhatsApp = function() {
+            if (consultList.length === 0) return;
+            const lines = consultList.map((item, i) => `${i + 1}. *${item.title}* (${item.price})`).join('\n');
+            const msg = `Hola todo_muebles, me interesa consultar disponibilidad y envío por estos muebles de su catálogo:\n\n${lines}\n\n¡Muchas gracias!`;
+            window.open(buildWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+        };
+
+        // Cambio Rápido de Precio
+        window.openQuickPriceModal = function(productId) {
+            const prod = products.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+            document.getElementById('quick-price-id').value = String(prod.id);
+            document.getElementById('quick-price-product-name').textContent = prod.title;
+            document.getElementById('quick-price-input').value = prod.price || '';
+            document.getElementById('quick-price-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('quick-price-input').focus(), 50);
+        };
+
+        window.closeQuickPriceModal = function() {
+            document.getElementById('quick-price-modal').classList.add('hidden');
+        };
+
+        document.getElementById('quick-price-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = String(document.getElementById('quick-price-id').value);
+            const newPrice = document.getElementById('quick-price-input').value.trim();
+            const prod = products.find(p => String(p.id) === id);
+            if (prod) {
+                const ok = await saveProductToStore({ ...prod, price: newPrice });
+                if (ok) showToast('Precio actualizado');
+            }
+            closeQuickPriceModal();
+        });
+
+        // Confirmación para Eliminar Mueble
+        window.openDeleteModal = function(productId) {
+            productToDeleteId = String(productId);
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            productToDeleteId = null;
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        };
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async function() {
+            if (productToDeleteId !== null) {
+                const ok = await deleteProductFromStore(productToDeleteId);
+                if (ok) showToast('Publicación eliminada');
+            }
+            closeDeleteModal();
+        });
+
+        // Renderizado del Catálogo con Filtros, Ordenamiento y Búsqueda
+        function renderCatalog() {
+            const catalogGrid = document.getElementById('catalog-grid');
+            const emptyMsg = document.getElementById('empty-catalog-msg');
+            const resultsCounter = document.getElementById('results-counter');
+
+            const query = searchQuery.toLowerCase().trim();
+            let filtered = products.filter(item => {
+                const matchesCategory = currentFilter === 'todos' || item.category === currentFilter;
+                const matchesSearch = !query ||
+                    (item.title && item.title.toLowerCase().includes(query)) ||
+                    (item.specs && item.specs.toLowerCase().includes(query)) ||
+                    (item.variants && item.variants.toLowerCase().includes(query)) ||
+                    (item.desc && item.desc.toLowerCase().includes(query));
+                return matchesCategory && matchesSearch;
+            });
+
+            // Ordenamiento
+            filtered.sort((a, b) => {
+                if (currentSort === 'price_asc') {
+                    return parseNumericPrice(a.price) - parseNumericPrice(b.price);
+                }
+                if (currentSort === 'price_desc') {
+                    const pA = parseNumericPrice(a.price);
+                    const pB = parseNumericPrice(b.price);
+                    if (pA === Number.MAX_SAFE_INTEGER && pB === Number.MAX_SAFE_INTEGER) return 0;
+                    if (pA === Number.MAX_SAFE_INTEGER) return 1;
+                    if (pB === Number.MAX_SAFE_INTEGER) return -1;
+                    return pB - pA;
+                }
+                if (currentSort === 'name_asc') {
+                    return (a.title || '').localeCompare(b.title || '', 'es');
+                }
+                return (b.createdAt || Number(b.id) || 0) - (a.createdAt || Number(a.id) || 0);
+            });
+
+            resultsCounter.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'mueble' : 'muebles'}`;
+
+            if (filtered.length === 0) {
+                catalogGrid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            catalogGrid.innerHTML = filtered.map(item => {
+                const imgs = Array.isArray(item.images) && item.images.length ? item.images : [item.image];
+                const coverImg = imgs[0];
+                const extraCount = imgs.length > 1 ? imgs.length : 0;
+                const safeId = String(item.id).replace(/'/g, "\\'");
+                const safeTitle = (item.title || '').replace(/'/g, "\\'");
+                const safePrice = (item.price || '').replace(/'/g, "\\'");
+
+                return `
+                <article class="bg-white rounded-2xl border border-wood-200 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col group">
+                    <div onclick="openProductDetailModal('${safeId}')" class="aspect-[4/3] bg-white border-b border-wood-100 overflow-hidden relative cursor-pointer">
+                        <img src="${coverImg}" alt="${item.title}" class="w-full h-full object-contain bg-white p-2 group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/800x600/ffffff/563a27?text=todo_muebles'">
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[65%]">
+                            <span class="bg-wood-100/95 text-wood-900 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-wood-200/60">
+                                ${categoryNames[item.category] || 'Mueble'}
+                            </span>
+                            ${item.promo ? `<span class="bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">${item.promo}</span>` : ''}
+                        </div>
+                        ${item.status ? `<span class="absolute top-3 right-3 bg-forest-800/95 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">${item.status}</span>` : ''}
+                        ${extraCount ? `<span class="absolute bottom-3 left-3 bg-white/95 text-charcoal border border-wood-200 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1"><i class="fa-regular fa-images text-wood-700"></i> ${extraCount} fotos</span>` : ''}
+                        ${item.price ? `<span class="absolute bottom-3 right-3 bg-wood-900/95 text-white text-sm font-bold px-3.5 py-1.5 rounded-xl shadow">${item.price}</span>` : ''}
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div onclick="openProductDetailModal('${safeId}')" class="cursor-pointer">
+                            <h3 class="font-serif text-xl font-bold text-charcoal group-hover:text-wood-800 transition-colors">${item.title}</h3>
+                            ${item.desc ? `<p class="text-sm text-charcoal/75 mt-2 leading-relaxed line-clamp-2">${item.desc}</p>` : ''}
+                            <div class="mt-3 space-y-1">
+                                <p class="text-xs font-semibold text-wood-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-ruler-horizontal"></i>
+                                    <span>${item.specs}</span>
+                                </p>
+                                ${item.variants ? `<p class="text-xs text-charcoal/70 flex items-center gap-1.5 truncate"><i class="fa-solid fa-palette text-wood-600"></i><span>${item.variants}</span></p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 pt-2">
+                            <div class="flex gap-2">
+                                <button type="button" onclick="openProductDetailModal('${safeId}')" class="px-3 py-3 rounded-xl bg-wood-100 hover:bg-wood-200 text-wood-900 text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>Ver</span>
+                                </button>
+                                <button type="button" onclick="openShareProductModal('${safeId}')" title="Compartir mueble con foto y enlace" class="px-3 py-3 rounded-xl bg-wood-50 hover:bg-wood-100 text-wood-900 border border-wood-200 text-xs font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-share-nodes text-wood-800"></i>
+                                    <span class="hidden sm:inline">Compartir</span>
+                                </button>
+                                <button type="button" onclick="addToConsultList('${safeId}')" title="Agregar a mi lista de consulta" class="px-2.5 py-3 rounded-xl bg-wood-50 hover:bg-wood-100 text-charcoal border border-wood-200 text-xs font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-plus text-wood-800"></i>
+                                    <span>Lista</span>
+                                </button>
+                                <button type="button" onclick="consultProduct('${safeTitle}', '${safePrice}')" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-forest-800 hover:bg-forest-900 text-white text-sm font-semibold px-3.5 py-3 rounded-xl transition-colors">
+                                    <i class="fa-brands fa-whatsapp text-base"></i>
+                                    <span>Consultar</span>
+                                </button>
+                            </div>
+
+                            ${isAdmin ? `
+                            <div class="grid grid-cols-4 gap-1.5 pt-1">
+                                <button type="button" onclick="triggerDirectPhotoUpload('${safeId}')" class="bg-wood-800 hover:bg-wood-900 text-white text-xs font-bold py-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-camera mr-1"></i>Fotos
+                                </button>
+                                <button type="button" onclick="openQuickPriceModal('${safeId}')" class="bg-forest-800/10 hover:bg-forest-800/20 text-forest-900 text-xs font-bold py-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-tag mr-1"></i>Precio
+                                </button>
+                                <button type="button" onclick="openProductModal('${safeId}')" class="bg-wood-100 hover:bg-wood-200 text-wood-900 text-xs font-bold py-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-pen mr-1"></i>Editar
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${safeId}')" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold py-2 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-trash mr-1"></i>Borrar
+                                </button>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Subida directa de fotos reales desde galería con fondo blanco
+        const directCardPhotoInput = document.createElement('input');
+        directCardPhotoInput.type = 'file';
+        directCardPhotoInput.accept = 'image/*';
+        directCardPhotoInput.multiple = true;
+        directCardPhotoInput.className = 'hidden';
+        document.body.appendChild(directCardPhotoInput);
+        let directUploadTargetId = null;
+
+        window.triggerDirectPhotoUpload = function(productId) {
+            directUploadTargetId = String(productId);
+            directCardPhotoInput.value = '';
+            directCardPhotoInput.click();
+        };
+
+        directCardPhotoInput.addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length || directUploadTargetId === null) return;
+            const prod = products.find(p => String(p.id) === String(directUploadTargetId));
+            if (!prod) return;
+
+            showToast('Procesando fotos con fondo blanco...');
+            const processedPhotos = [];
+            for (const file of files.slice(0, 5)) {
+                const rawUrl = await new Promise(res => {
+                    const r = new FileReader();
+                    r.onload = ev => res(ev.target.result);
+                    r.readAsDataURL(file);
+                });
+                const cleaned = await processDataUrlWithStudioWhite(rawUrl, 760);
+                processedPhotos.push(cleaned.base64);
+            }
+
+            const existingReal = (prod.images || []).filter(src => src && !src.includes('placehold.co'));
+            const combined = [...existingReal, ...processedPhotos].slice(0, 6);
+            const ok = await saveProductToStore({
+                ...prod,
+                images: combined,
+                image: combined[0]
+            });
+            if (ok) showToast(`${processedPhotos.length} foto(s) cargadas`);
+        });
+
+        // Botones de filtro por categoría
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-wood-800', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-wood-50', 'text-charcoal', 'border', 'border-wood-200');
+                });
+                btn.classList.add('active', 'bg-wood-800', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-wood-50', 'text-charcoal', 'border', 'border-wood-200');
+                currentFilter = btn.dataset.filter;
+                renderCatalog();
+            });
+        });
+
+        // Selector de ordenamiento
+        document.getElementById('catalog-sort').addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            renderCatalog();
+        });
+
+        // Buscador
+        const searchInput = document.getElementById('catalog-search');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderCatalog();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCatalog();
+        });
+
+        window.resetFilters = function() {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            currentFilter = 'todos';
+            currentSort = 'recent';
+            document.getElementById('catalog-sort').value = 'recent';
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                const isAll = b.dataset.filter === 'todos';
+                b.classList.toggle('active', isAll);
+                b.classList.toggle('bg-wood-800', isAll);
+                b.classList.toggle('text-white', isAll);
+                b.classList.toggle('shadow-sm', isAll);
+                b.classList.toggle('bg-wood-50', !isAll);
+                b.classList.toggle('text-charcoal', !isAll);
+            });
+            renderCatalog();
+        };
+
+        // Enlaces de WhatsApp al +54 9 3754 40-2784
+        function buildWhatsAppUrl(text) {
+            return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+        }
+
+        window.openWhatsAppGeneral = function(event) {
+            if (event) event.preventDefault();
+            const msg = 'Hola todo_muebles, me contacto desde el catálogo web para consultar por muebles y disponibilidad.';
+            window.open(buildWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+        };
+
+        window.consultProduct = function(productName, price) {
+            const priceText = price ? ` (${price})` : '';
+            const msg = `Hola todo_muebles, me interesa este mueble del catálogo: *${productName}*${priceText}. ¿Tienen stock disponible y cómo coordinamos el envío?`;
+            window.open(buildWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+        };
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            applyHeroImage();
+            updateAdminUI();
+            updateConsultListUI();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
