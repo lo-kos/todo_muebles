@@ -960,7 +960,15 @@
         }
 
         let products = loadLocalFallbackProducts();
-
+const __firebase_config = JSON.stringify({
+  apiKey: "AIzaSyCbEm6ybxLx0pwEXzSx0_5Mz7UlLOXW8sY",
+  authDomain: "todo-muebles-kos.firebaseapp.com",
+  projectId: "todo-muebles-kos",
+  storageBucket: "todo-muebles-kos.firebasestorage.app",
+  messagingSenderId: "785453796496",
+  appId: "1:785453796496:web:194689dc0170dd1815dc15",
+  measurementId: "G-13TXRBMX26"
+});
         // Inicializar Firebase y Autenticación
         async function initFirebase() {
             try {
@@ -2357,6 +2365,6 @@
             updateConsultListUI();
             initFirebase();
         });
-    </script>
+</script>
 </body>
 </html>
