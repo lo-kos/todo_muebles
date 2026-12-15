@@ -54,6 +54,11 @@
     </script>
 </head>
 <body class="bg-wood-50 text-charcoal font-sans antialiased selection:bg-wood-300 selection:text-charcoal">
+    <!-- Pantalla de carga inicial (1 segundo) -->
+<div id="pantalla-carga" style="position: fixed; inset: 0; background-color: #faf6f0; color: #27272a; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s ease;">
+  <img src="logo.png" alt="todo_muebles" style="width: 90px; height: 90px; object-fit: contain; margin-bottom: 16px;">
+  <p style="font-size: 1.1rem; font-weight: 500; letter-spacing: 0.5px;">Cargando catálogo actualizado...</p>
+</div>
 
     <!-- NOTIFICACIÓN FLOTANTE PERSONALIZADA (Sin alert/confirm) -->
     <div id="toast-container" class="fixed top-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -2365,6 +2370,18 @@ const __firebase_config = JSON.stringify({
             updateConsultListUI();
             initFirebase();
         });
+</script>
+    <script>
+  window.addEventListener("load", () => {
+    const pantalla = document.getElementById("pantalla-carga");
+    if (!pantalla) return;
+
+    // Espera 1 segundo (1000 ms) para que Firestore termine de actualizar
+    setTimeout(() => {
+      pantalla.style.opacity = "0";
+      setTimeout(() => pantalla.remove(), 400);
+    }, 1000);
+  });
 </script>
 </body>
 </html>
